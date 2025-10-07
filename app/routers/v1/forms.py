@@ -33,13 +33,15 @@ async def send_form(form_data: FormSubmissionRequest):
     # Step 1: Validate API key
     api_key_obj = await get_api_key_by_key(form_data.api_key)
     if not api_key_obj:
+        logger.warning(f"Tried using non-existing API key: {form_data.api_key}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Invalid API key"
         )
 
     if not api_key_obj.is_active:
+        logger.warning(f"Tried using inactive API key: {form_data.api_key}")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="API key is inactive"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid API key"
         )
 
     # Step 2: Get all collaborators for this API key
@@ -88,7 +90,7 @@ async def send_form(form_data: FormSubmissionRequest):
     # Step 4: Create email content for collaborators
     email_subject = form_data.email_subject or "Info from API"
     collaborator_email_html = create_collaborator_email_html(
-        api_key_name=api_key_obj.name,
+        api_key_web=api_key_obj.web,
         customer_name=form_data.customer_name,
         customer_email=form_data.customer_email,
         customer_phone=form_data.customer_phone,
@@ -112,24 +114,24 @@ async def send_form(form_data: FormSubmissionRequest):
 
             # Log successful email in database
             await create_sent_email(
-                api_key_id=api_key_obj.id,
-                collaborator_id=collaborator.id,
+                api_key=api_key_obj,
+                collaborator=collaborator,
                 subject=email_subject,
                 message=form_data.message,
                 success=True,
-                customer_id=customer.id,
+                customer=customer,
             )
         else:
             failed_collaborators.append(collaborator.email)
 
             # Log failed email in database
             await create_sent_email(
-                api_key_id=api_key_obj.id,
-                collaborator_id=collaborator.id,
+                api_key=api_key_obj,
+                collaborator=collaborator,
                 subject=email_subject,
                 message=form_data.message,
                 success=False,
-                customer_id=customer.id,
+                customer=customer,
             )
 
     # Step 6: Send confirmation email to customer

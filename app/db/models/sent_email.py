@@ -15,4 +15,4 @@ class SentEmail(Table, tablename="sent_emails"):
     subject = Text(null=False)
     message = Text(null=False)
     success = Boolean(null=False)
-    sent_at = Timestamp(default=TimestampNow(), null=False, index=True)
+    sent_at = Timestamp(default=TimestampNow(), null=False, index=True, timezone=False)

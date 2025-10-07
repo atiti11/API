@@ -3,9 +3,11 @@ from uuid import UUID
 from app.db.models import APIKey
 
 
-async def create_api_key(key: str, name: str, is_active: bool = True) -> APIKey:
+async def create_api_key(
+    key: str, name: str, web: Optional[str] = None, is_active: bool = True
+) -> APIKey:
     """Create a new API key"""
-    api_key = APIKey(key=key, name=name, is_active=is_active)
+    api_key = APIKey(key=key, name=name, web=web, is_active=is_active)
     await api_key.save()
     return api_key
 
@@ -31,15 +33,20 @@ async def get_active_api_keys() -> List[APIKey]:
 
 
 async def update_api_key(
-    api_key_id: UUID, name: Optional[str] = None, is_active: Optional[bool] = None
-) -> Optional[APIKey]:
+    api_key_id: UUID,
+    name: Optional[str] = None,
+    web: Optional[str] = None,
+    is_active: Optional[bool] = None,
+) -> APIKey:
     """Update API key"""
     api_key = await get_api_key_by_id(api_key_id)
     if not api_key:
-        return None
+        raise ValueError("API key not found")
 
     if name is not None:
         api_key.name = name
+    if web is not None:
+        api_key.web = web
     if is_active is not None:
         api_key.is_active = is_active
 

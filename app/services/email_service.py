@@ -7,7 +7,7 @@ from app.utils.logger import logger
 
 
 def create_collaborator_email_html(
-    api_key_name: str,
+    api_key_web: str,
     customer_name: Optional[str],
     customer_email: str,
     customer_phone: Optional[str],
@@ -80,7 +80,7 @@ def create_collaborator_email_html(
                 <h2>New Form Submission</h2>
             </div>
             <div class="content">
-                <p>Hi, a customer answered a form on page <strong>{api_key_name}</strong></p>
+                <p>Hi, a customer answered a form on page <strong>{api_key_web}</strong></p>
                 
                 <div class="info-section">
     """

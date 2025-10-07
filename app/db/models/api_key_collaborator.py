@@ -15,4 +15,4 @@ class APIKeyCollaborator(Table, tablename="api_key_collaborators"):
         index=True,
     )
     is_active = Boolean(default=True, null=False)
-    created_at = Timestamp(default=TimestampNow(), null=False)
+    created_at = Timestamp(default=TimestampNow(), null=False, timezone=False)

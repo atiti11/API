@@ -1,6 +1,7 @@
 from typing import Optional, List
 from uuid import UUID
 from app.db.models import Customer
+from datetime import datetime
 
 
 async def create_customer(

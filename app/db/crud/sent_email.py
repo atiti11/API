@@ -5,18 +5,18 @@ from app.db.models import SentEmail, APIKey, Customer, Collaborator
 
 
 async def create_sent_email(
-    api_key_id: UUID,
-    collaborator_id: UUID,
+    api_key: APIKey,
+    collaborator: Collaborator,
     subject: str,
     message: str,
     success: bool,
-    customer_id: Optional[UUID] = None,
+    customer: Optional[Customer] = None,
 ) -> SentEmail:
     """Create a new sent email record"""
     sent_email = SentEmail(
-        api_key_id=api_key_id,
-        customer_id=customer_id,
-        collaborator_id=collaborator_id,
+        api_key=api_key,
+        customer=customer,
+        collaborator=collaborator,
         subject=subject,
         message=message,
         success=success,
@@ -96,7 +96,7 @@ async def get_recent_sent_emails(
     days: int = 7, skip: int = 0, limit: int = 100
 ) -> List[SentEmail]:
     """Get emails sent in the last N days"""
-    cutoff_date = datetime.utcnow() - timedelta(days=days)
+    cutoff_date = datetime.now() - timedelta(days=days)
     return (
         await SentEmail.objects()
         .where(SentEmail.sent_at >= cutoff_date)

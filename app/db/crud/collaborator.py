@@ -44,11 +44,11 @@ async def search_collaborators(
 
 async def update_collaborator(
     collaborator_id: UUID, name: Optional[str] = None, email: Optional[str] = None
-) -> Optional[Collaborator]:
+) -> Collaborator:
     """Update collaborator"""
     collaborator = await get_collaborator_by_id(collaborator_id)
     if not collaborator:
-        return None
+        raise ValueError("Collaborator not found")
 
     if name is not None:
         collaborator.name = name
