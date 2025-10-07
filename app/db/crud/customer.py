@@ -50,11 +50,11 @@ async def update_customer(
     email: Optional[str] = None,
     phone: Optional[str] = None,
     time_to_contact: Optional[str] = None,
-) -> Optional[Customer]:
+) -> Customer:
     """Update customer"""
     customer = await get_customer_by_id(customer_id)
     if not customer:
-        return None
+        raise ValueError("Customer not found")
 
     if name is not None:
         customer.name = name
