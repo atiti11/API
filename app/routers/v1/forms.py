@@ -134,15 +134,15 @@ async def send_form(form_data: FormSubmissionRequest):
                 customer=customer,
             )
 
-    # Step 6: Send confirmation email to customer
-    customer_confirmation_sent = False
-    confirmation_html = create_customer_confirmation_email_html(form_data.customer_name)
+    # # Step 6: Send confirmation email to customer
+    # customer_confirmation_sent = False
+    # confirmation_html = create_customer_confirmation_email_html(form_data.customer_name)
 
-    customer_confirmation_sent = await send_html_email(
-        to_email=form_data.customer_email,
-        subject="Thank you for contacting us",
-        html_content=confirmation_html,
-    )
+    # customer_confirmation_sent = await send_html_email(
+    #     to_email=form_data.customer_email,
+    #     subject="Thank you for contacting us",
+    #     html_content=confirmation_html,
+    # )
 
     # Step 7: Send warning to admin if there were failures
     if failed_collaborators:
@@ -168,5 +168,5 @@ async def send_form(form_data: FormSubmissionRequest):
         success=True,
         message=f"Form submitted successfully. Emails sent to {emails_sent_count} collaborator(s).",
         emails_sent=emails_sent_count,
-        customer_confirmation_sent=customer_confirmation_sent,
+        customer_confirmation_sent=False,
     )
