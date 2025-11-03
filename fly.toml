@@ -1,0 +1,30 @@
+# fly.toml app configuration file generated for api-weathered-grass-8875 on 2025-10-08T12:24:30+02:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'api-weathered-grass-8875'
+primary_region = 'ams'
+
+[build]
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
+
+[env]
+  DATABASE_URL="postgresql://postgres:NaMH8AzkZ6so0LgcePCr@db.ieytzxirhcjkueqexaxn.supabase.co:5432/postgres"
+  SMTP_SERVER="smtp.seznam.cz"
+  SMTP_PORT="587"
+  SMTP_USERNAME="sluzebnicek@annakmentova.cz"
+  SMTP_PASSWORD="Z8ubD_x@>j)SbTJ"
+  ADMIN_EMAIL="admin@annakmentova.cz"

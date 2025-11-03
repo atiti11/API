@@ -94,3 +94,7 @@ For production deployments, consider using:
 ---
 
 **For more details, see the documentation in the `docs/` folder.**
+
+## Fly.io deployment
+
+Set up fly.toml.

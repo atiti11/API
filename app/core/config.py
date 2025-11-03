@@ -21,12 +21,9 @@ class Settings(BaseSettings):
     # Admin notification
     ADMIN_EMAIL: str
 
-    model_config = {
-        "env_file": ".env",
-        "env_file_encoding": "utf-8",
-        "case_sensitive": True,
-        "extra": "ignore",
-    }
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
 
 
 # Create a single instance
