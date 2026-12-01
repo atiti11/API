@@ -22,9 +22,8 @@ primary_region = 'ams'
   cpus = 1
 
 [env]
-  DATABASE_URL="postgresql://postgres:NaMH8AzkZ6so0LgcePCr@db.ieytzxirhcjkueqexaxn.supabase.co:5432/postgres"
+  # Secrets (DATABASE_URL, SMTP_PASSWORD) are set with `fly secrets set`, never here.
   SMTP_SERVER="smtp.seznam.cz"
   SMTP_PORT="587"
   SMTP_USERNAME="sluzebnicek@annakmentova.cz"
-  SMTP_PASSWORD="Z8ubD_x@>j)SbTJ"
   ADMIN_EMAIL="admin@annakmentova.cz"
