@@ -12,11 +12,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     DATABASE_URL_BACKUP: Optional[str] = None
 
-    # SMTP Settings
-    SMTP_SERVER: str
-    SMTP_PORT: int = 587
-    SMTP_USERNAME: str
-    SMTP_PASSWORD: str
+    # Email sending (Resend, https://resend.com)
+    RESEND_API_KEY: str
+    # Sender, must be on a domain verified in Resend, e.g. "Name <name@example.com>"
+    EMAIL_FROM: str
 
     # Admin notification
     ADMIN_EMAIL: str

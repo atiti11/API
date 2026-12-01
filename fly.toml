@@ -22,8 +22,5 @@ primary_region = 'ams'
   cpus = 1
 
 [env]
-  # Secrets (DATABASE_URL, SMTP_PASSWORD) are set with `fly secrets set`, never here.
-  SMTP_SERVER="smtp.seznam.cz"
-  SMTP_PORT="587"
-  SMTP_USERNAME="sluzebnicek@annakmentova.cz"
+  # Secrets (DATABASE_URL, RESEND_API_KEY) and EMAIL_FROM are set with `fly secrets set`, never here.
   ADMIN_EMAIL="admin@annakmentova.cz"

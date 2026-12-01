@@ -1,7 +1,8 @@
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import asyncio
 from typing import List, Optional
+
+import httpx
+
 from app.core.config import settings
 from app.utils.logger import logger
 
@@ -212,38 +213,56 @@ def create_customer_confirmation_email_html(customer_name: Optional[str]) -> str
     return html
 
 
+RESEND_API_URL = "https://api.resend.com/emails"
+RESEND_MAX_ATTEMPTS = 3
+
+# Tests replace this with an httpx.MockTransport; in production it stays None (real network)
+_transport: Optional[httpx.AsyncBaseTransport] = None
+
+
 async def send_html_email(
     to_email: str,
     subject: str,
     html_content: str,
     text_content: Optional[str] = None,
 ) -> bool:
-    """Send HTML email (with optional plain-text fallback) using SMTP"""
-    try:
-        msg = MIMEMultipart("alternative")
-        msg["From"] = settings.SMTP_USERNAME
-        msg["To"] = to_email
-        msg["Subject"] = subject
+    """Send HTML email (with optional plain-text fallback) through the Resend API"""
+    payload = {
+        "from": settings.EMAIL_FROM,
+        "to": [to_email],
+        "subject": subject,
+        "html": html_content,
+    }
+    if text_content:
+        payload["text"] = text_content
 
-        # Plain text goes first, so clients that can show HTML prefer the HTML part
-        if text_content:
-            msg.attach(MIMEText(text_content, "plain", "utf-8"))
+    headers = {"Authorization": f"Bearer {settings.RESEND_API_KEY}"}
 
-        # Attach HTML content
-        html_part = MIMEText(html_content, "html", "utf-8")
-        msg.attach(html_part)
+    for attempt in range(1, RESEND_MAX_ATTEMPTS + 1):
+        try:
+            async with httpx.AsyncClient(timeout=15, transport=_transport) as client:
+                response = await client.post(RESEND_API_URL, json=payload, headers=headers)
+        except httpx.HTTPError as e:
+            logger.error(f"Error sending email to {to_email}: {type(e).__name__}: {e}")
+            return False
 
-        with smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT) as server:
-            server.starttls()
-            server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
-            server.send_message(msg)
+        # Resend allows only a few requests per second; wait and retry when limited
+        if response.status_code == 429 and attempt < RESEND_MAX_ATTEMPTS:
+            await asyncio.sleep(attempt)
+            continue
 
-        logger.info(f"Email sent successfully to {to_email}")
-        return True
+        if response.is_success:
+            email_id = response.json().get("id")
+            logger.info(f"Email sent successfully to {to_email} (Resend id: {email_id})")
+            return True
 
-    except Exception as e:
-        logger.error(f"Error sending email to {to_email}: {str(e)}")
+        logger.error(
+            f"Error sending email to {to_email}: Resend returned "
+            f"{response.status_code}: {response.text[:300]}"
+        )
         return False
+
+    return False
 
 
 async def send_admin_warning(error_message: str, context: dict):
