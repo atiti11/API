@@ -212,16 +212,25 @@ def create_customer_confirmation_email_html(customer_name: Optional[str]) -> str
     return html
 
 
-async def send_html_email(to_email: str, subject: str, html_content: str) -> bool:
-    """Send HTML email using SMTP"""
+async def send_html_email(
+    to_email: str,
+    subject: str,
+    html_content: str,
+    text_content: Optional[str] = None,
+) -> bool:
+    """Send HTML email (with optional plain-text fallback) using SMTP"""
     try:
         msg = MIMEMultipart("alternative")
         msg["From"] = settings.SMTP_USERNAME
         msg["To"] = to_email
         msg["Subject"] = subject
 
+        # Plain text goes first, so clients that can show HTML prefer the HTML part
+        if text_content:
+            msg.attach(MIMEText(text_content, "plain", "utf-8"))
+
         # Attach HTML content
-        html_part = MIMEText(html_content, "html")
+        html_part = MIMEText(html_content, "html", "utf-8")
         msg.attach(html_part)
 
         with smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT) as server:

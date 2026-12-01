@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from piccolo.engine import engine_finder
 from app.core.config import settings
-from app.routers.v1 import forms
+from app.routers.v1 import forms, communications
 
 
 @asynccontextmanager
@@ -48,6 +48,9 @@ app.add_middleware(
 
 # Include routers
 app.include_router(forms.router, prefix=settings.API_V1_STR, tags=["Forms"])
+app.include_router(
+    communications.router, prefix=settings.API_V1_STR, tags=["Communications"]
+)
 
 
 # Root endpoint
@@ -59,7 +62,10 @@ async def root():
         "version": "1.0.0",
         "status": "running",
         "docs": "/docs",
-        "endpoints": {"send_form": f"{settings.API_V1_STR}/send-form"},
+        "endpoints": {
+            "send_form": f"{settings.API_V1_STR}/send-form",
+            "send_email": f"{settings.API_V1_STR}/send-email",
+        },
     }
 
 
